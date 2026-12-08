@@ -20,55 +20,48 @@ from campuspay.wallet import Wallet, calculate_discount
 # ==============================================================================
 
 def test_wallet_creation_valid():
-    """Verify that a valid wallet can be created with expected attributes."""
-    # TODO [Student A]:
-    # 1. Create a Wallet with student_id="charlie.epita", balance_cents=1500, profile="standard"
-    # 2. Assert that attributes match expected values
-    pass
+    """Verify that a valid wallet can be created with expected attributes and default profile."""
+    wallet = Wallet(student_id="charlie.epita", balance_cents=1500)
+    assert wallet.student_id == "charlie.epita"
+    assert wallet.balance_cents == 1500
+    assert wallet.profile == "standard"
+
+    boursier_wallet = Wallet(student_id="alice.epita", balance_cents=0, profile="boursier")
+    assert boursier_wallet.student_id == "alice.epita"
+    assert boursier_wallet.balance_cents == 0
+    assert boursier_wallet.profile == "boursier"
 
 
 def test_wallet_creation_negative_balance_raises():
     """Verify that creating a wallet with negative balance raises NegativeBalanceError."""
-    # TODO [Student A]:
-    # Use pytest.raises(NegativeBalanceError):
-    #     Wallet(student_id="bad.student", balance_cents=-500)
-    pass
+    with pytest.raises(NegativeBalanceError):
+        Wallet(student_id="bad.student", balance_cents=-500)
 
 
 def test_wallet_creation_invalid_profile_raises():
     """Verify that creating a wallet with an unknown profile raises InvalidProfileError."""
-    # TODO [Student A]:
-    # Use pytest.raises(InvalidProfileError):
-    #     Wallet(student_id="bad.profile", balance_cents=1000, profile="vip")
-    pass
+    with pytest.raises(InvalidProfileError):
+        Wallet(student_id="bad.profile", balance_cents=1000, profile="vip")
 
 
 # ==============================================================================
 # Task 1.2: Parametrized Discount Calculation Tests (Student A)
 # ==============================================================================
 
-# TODO [Student A]:
-# Use @pytest.mark.parametrize to test calculate_discount across multiple scenarios in a SINGLE test function!
-# Test cases:
-# - (1000, "boursier", 200)   -> 20% discount on 10.00€ is 2.00€
-# - (1555, "boursier", 311)   -> Rounding check: 1555 * 0.20 = 311.0
-# - (1000, "standard", 0)     -> Standard profile gets 0 discount
-# - (0, "boursier", 0)        -> 0 amount gets 0 discount
-# - (0, "standard", 0)        -> 0 amount gets 0 discount
 @pytest.mark.parametrize(
     "amount_cents, profile, expected_discount",
     [
-        # (amount_cents, profile, expected_discount)
         (1000, "boursier", 200),
+        (1555, "boursier", 311),
         (1000, "standard", 0),
+        (0, "boursier", 0),
+        (0, "standard", 0),
     ],
 )
 def test_calculate_discount_valid(amount_cents: int, profile: str, expected_discount: int):
     """Test discount calculation across different profiles and amounts."""
-    # TODO [Student A]:
-    # result = calculate_discount(amount_cents, profile)
-    # assert result == expected_discount
-    pass
+    result = calculate_discount(amount_cents, profile)
+    assert result == expected_discount
 
 
 def test_calculate_discount_negative_amount_raises():
