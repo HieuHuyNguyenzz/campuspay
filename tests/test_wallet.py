@@ -1,23 +1,9 @@
-"""Cycle 1: Tests for Wallet initialization, validation, and discount calculation.
-
-Lead Test Engineer: Student A
-Lead Implementation Engineer: Student B
-
-Workflow (TDD Ping-Pong):
-1. Student A writes failing tests (RED) in this file.
-2. Git commit: `test(cycle1): add tests for wallet validation and parametrized discounts`
-3. Student B pulls changes and writes minimal code in `src/campuspay/wallet.py` to make them pass (GREEN).
-4. Git commit: `feat(cycle1): implement wallet validation and discount logic`
-"""
+"""Tests for Wallet initialization, validation, and discount calculation."""
 
 import pytest
 from campuspay.exceptions import InvalidProfileError, NegativeBalanceError
 from campuspay.wallet import Wallet, calculate_discount
 
-
-# ==============================================================================
-# Task 1.1: Wallet Validation Tests (Student A)
-# ==============================================================================
 
 def test_wallet_creation_valid():
     """Verify that a valid wallet can be created with expected attributes and default profile."""
@@ -44,10 +30,6 @@ def test_wallet_creation_invalid_profile_raises():
         Wallet(student_id="bad.profile", balance_cents=1000, profile="vip")
 
 
-# ==============================================================================
-# Task 1.2: Parametrized Discount Calculation Tests (Student A)
-# ==============================================================================
-
 @pytest.mark.parametrize(
     "amount_cents, profile, expected_discount",
     [
@@ -66,15 +48,11 @@ def test_calculate_discount_valid(amount_cents: int, profile: str, expected_disc
 
 def test_calculate_discount_negative_amount_raises():
     """Verify that a negative purchase amount raises ValueError."""
-    # TODO [Student A]:
-    # with pytest.raises(ValueError, match="negative"):
-    #     calculate_discount(-100, "standard")
-    pass
+    with pytest.raises(ValueError, match="negative"):
+        calculate_discount(-100, "standard")
 
 
 def test_calculate_discount_invalid_profile_raises():
     """Verify that an unsupported profile raises InvalidProfileError."""
-    # TODO [Student A]:
-    # with pytest.raises(InvalidProfileError):
-    #     calculate_discount(1000, "alumni")
-    pass
+    with pytest.raises(InvalidProfileError):
+        calculate_discount(1000, "alumni")
