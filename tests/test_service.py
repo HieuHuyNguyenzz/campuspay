@@ -3,6 +3,7 @@
 import pytest
 import requests
 from campuspay.exceptions import (
+    AccountNotFoundError,
     InsufficientFundsError,
     MissingApiKeyError,
     NotificationFailedError,
@@ -108,3 +109,33 @@ def test_pay_with_discount_insufficient_funds_raises(monkeypatch, funded_repo):
         service.pay_with_discount("bob.epita", 5000, "Computer monitor")
 
     assert funded_repo.get_wallet("bob.epita").balance_cents == 2000
+
+
+def test_notification_empty_api_key_raises(monkeypatch, empty_repo):
+    """Verify that an empty CAMPUSPAY_API_KEY raises MissingApiKeyError."""
+    monkeypatch.setenv("CAMPUSPAY_API_KEY", "")
+    service = PaymentService(empty_repo)
+
+    with pytest.raises(MissingApiKeyError):
+        service.send_payment_notification("alice.epita", 1000, "Coffee")
+
+
+def test_pay_with_discount_standard_profile_no_discount(monkeypatch, funded_repo):
+    """Verify that a standard profile student pays full price with zero discount."""
+    monkeypatch.setenv("CAMPUSPAY_API_KEY", "test_key")
+    monkeypatch.setattr(requests, "post", lambda *a, **k: DummyResponse(status_code=200))
+    service = PaymentService(funded_repo)
+
+    charged = service.pay_with_discount("bob.epita", 1000, "Notebook")
+
+    assert charged == 1000
+    assert funded_repo.get_wallet("bob.epita").balance_cents == 1000
+
+
+def test_pay_with_discount_unknown_account_raises(monkeypatch, funded_repo):
+    """Verify that paying from an unregistered account raises AccountNotFoundError."""
+    monkeypatch.setenv("CAMPUSPAY_API_KEY", "test_key")
+    service = PaymentService(funded_repo)
+
+    with pytest.raises(AccountNotFoundError):
+        service.pay_with_discount("ghost.user", 500, "Snack")
